@@ -13,38 +13,132 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath fill='%236f4120' d='M0 0h3v1H0z'/%3E%3Cpath fill='%23b9c4cc' d='M0 1h3v1H0z'/%3E%3Cpath fill='%23edb92e' d='M0 2h3v1H0z'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="dust.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="bar">
+<a class="skip" href="#projects">Skip the intro</a>
+<header class="bar" id="bar">
   <a class="bar-name" href="#top">Călin-Andrei Rotaru</a>
-  <nav aria-label="Sections"><a href="#timelapse">Timelapse</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Sections"><a href="#projects">Projects</a><a href="#timelapse">Timelapse</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+  <button type="button" id="motion" hidden><span>Pause motion</span></button>
 </header>
 
 <main id="main">
-<section class="bronze" id="top">
-  <div class="wrap">
-    <h1>I turn messy data into data you can use.</h1>
-    <p class="lead">I’m Călin-Andrei Rotaru, a software engineer in Iași, Romania. I build data pipelines, migrations and the links between systems. Here is my own record, as it might arrive in an import.</p>
-    <div class="record" id="record">
-      <table>
-        <thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">What was fixed</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Name</th><td><s aria-hidden="true">ROTARU  calin-andrei</s><b>Călin-Andrei Rotaru</b></td><td>Order, case and missing ă</td></tr>
-          <tr><th scope="row">City</th><td><s aria-hidden="true">iasi ,RO</s><b>Iași, Romania</b></td><td>Country written in full</td></tr>
-          <tr><th scope="row">Job</th><td><s aria-hidden="true">sofware enginer</s><b>Software engineer</b></td><td>Two typos</td></tr>
-          <tr><th scope="row">Company</th><td><s aria-hidden="true">ORANGE SERVICES  </s><b>Orange Services</b></td><td>Case and extra spaces</td></tr>
-          <tr><th scope="row">Since</th><td><s aria-hidden="true">07/24</s><b>July 2024</b></td><td>Date made clear</td></tr>
-          <tr><th scope="row">Works with</th><td><s aria-hidden="true">sql;PL/SQL;pyhton;sql</s><b>SQL, PL/SQL, Python</b></td><td>One typo, one duplicate</td></tr>
-        </tbody>
-      </table>
-      <button type="button" id="mess" hidden>Mess it up again</button>
+<section class="intro" id="top">
+  <div class="pin" id="pin">
+    <div class="layer raw-layer" data-at="0">
+      <div class="say">
+        <h1 id="h1"><span>I turn messy</span> <span>data into data</span> <span>you can use.</span></h1>
+        <p class="lead">I’m Călin-Andrei Rotaru, a software engineer in Iași, Romania. I build data pipelines, migrations and the links between systems.</p>
+        <p class="small">The specks are real: average dust in the city’s air, hour by hour, at three stations. Scroll to clean them up.</p>
+      </div>
+    </div>
+    <div class="layer sorted-layer" data-at=".5">
+      <div class="say">
+        <h2>Sorted by station, day and hour.</h2>
+        <p class="lead">The same 504 values, one square each. Darker means more dust.</p>
+      </div>
+    </div>
+    <div class="layer ready-layer" data-at="1">
+      <div class="say">
+        <h2>Sunday evenings had twice the dust.</h2>
+        <p class="lead">36 µg/m³ between 18:00 and 22:00, against an average of 18 across all 30 days.</p>
+        <p class="small">PM10 in Iași, 12 October to 10 November 2026. Provisional data from the <a href="https://www.eea.europa.eu/en/datahub/datahubitem-view/778ef9f5-6293-4846-badd-56a29c70880d">European Environment Agency</a>, processed by <a href="#aer">Aer Iași</a>.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="silver" id="timelapse" aria-labelledby="tl-h">
+<section class="projects" id="projects" aria-labelledby="pr-h">
+  <div class="wrap projects-top">
+    <h2 id="pr-h">Projects you can poke at</h2>
+    <p class="lead">After work I make apps, scripts and games. These are recordings of the real apps, running on sample data. Three of them also have a small working piece to try here.</p>
+  </div>
+
+  <article class="panel clean">
+    <div class="panel-in">
+      <div class="info">
+        <h3>Clean Import</h3>
+        <p>Upload a messy customer file, confirm how the columns match, and get a clean file with a report on every change. A free AI model on your own computer suggests the matches. Plain code does the cleaning, so the same file always gives the same result.</p>
+        <p class="built">Python, FastAPI, Ollama</p>
+        <p class="links"><a href="https://github.com/calin-andrei-rotaru/clean-import">See the code</a></p>
+        <p class="switch" hidden><button type="button" data-show="watch" aria-pressed="true">Watch it</button><button type="button" data-show="try" aria-pressed="false">Try it</button></p>
+      </div>
+      <div class="frame">
+        <div class="film"><video src="media/clean-import.mp4" poster="media/clean-import.webp" width="1400" height="880" muted loop playsinline preload="none" aria-label="Clean Import cleaning a sample customer file: matching columns, then showing 6 clean rows, 1 duplicate and 3 rejected."></video><button type="button" class="film-btn" hidden>Play</button></div>
+        <div class="try-it"><form class="demo" id="d-date">
+        <label for="datein">Type a date the way a customer might</label>
+        <input id="datein" value="03/04/2025" autocomplete="off" maxlength="30">
+        <output for="datein" id="dateout"><b>Left empty</b>Could be day/month or month/day, so it doesn’t guess.</output>
+        <p class="try">Or try <button type="button" data-d="25/04/2025">25/04/2025</button> <button type="button" data-d="31.02.2025">31.02.2025</button> <button type="button" data-d="2025-4-3">2025-4-3</button></p>
+      </form></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel support">
+    <div class="panel-in">
+      <div class="info">
+        <h3>Support Assistant</h3>
+        <p>An AI agent for an IT help desk. It searches the guides, opens the right ones and drafts a reply with quotes as proof. Code checks that each quote is real, and a person approves every reply. The AI reports facts, and code sets the priority.</p>
+        <p class="built">Python, FastAPI, Ollama, SQLite search</p>
+        <p class="links"><a href="https://github.com/calin-andrei-rotaru/support-assistant">See the code</a></p>
+        <p class="switch" hidden><button type="button" data-show="watch" aria-pressed="true">Watch it</button><button type="button" data-show="try" aria-pressed="false">Try it</button></p>
+      </div>
+      <div class="frame">
+        <div class="film"><video src="media/support-assistant.mp4" poster="media/support-assistant.webp" width="1400" height="880" muted loop playsinline preload="none" aria-label="Support Assistant drafting a reply to a VPN ticket with a quoted source, and a person approving it."></video><button type="button" class="film-btn" hidden>Play</button></div>
+        <div class="try-it"><form class="demo" id="d-prio">
+        <fieldset><legend>Who has the problem?</legend>
+          <label><input type="radio" name="who" value="2" checked>One person</label>
+          <label><input type="radio" name="who" value="1">A few people</label>
+          <label><input type="radio" name="who" value="0">Customers</label></fieldset>
+        <fieldset><legend>Can they still work?</legend>
+          <label><input type="radio" name="can" value="2">Yes</label>
+          <label><input type="radio" name="can" value="1" checked>Partly</label>
+          <label><input type="radio" name="can" value="0">No</label></fieldset>
+        <output id="prioout"><b>P4</b>Low priority</output>
+      </form></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel aer" id="aer">
+    <div class="panel-in">
+      <div class="info">
+        <h3>Aer Iași</h3>
+        <p>The history of air quality in Iași, on a map, with daily reports for PM10 and PM2.5. The pipeline goes from raw to cleaned to ready-to-use data. It runs on Databricks. Loading the same file twice must not change the result, so I tested that.</p>
+        <p class="built">Python, PySpark, Databricks, Next.js, TypeScript</p>
+        <p class="links"><a href="https://air-history-mu.vercel.app">Open the map</a><a href="https://github.com/calin-andrei-rotaru/air-history">See the code</a></p>
+        <p class="switch" hidden><button type="button" data-show="watch" aria-pressed="true">Watch it</button><button type="button" data-show="try" aria-pressed="false">Try it</button></p>
+      </div>
+      <div class="frame">
+        <div class="film"><video src="media/aer-iasi.mp4" poster="media/aer-iasi.webp" width="1400" height="880" muted loop playsinline preload="none" aria-label="Aer Iași showing 30 days of dust readings, an hour-by-hour heat map and the dark theme."></video><button type="button" class="film-btn" hidden>Play</button></div>
+        <div class="try-it"><form class="demo" id="d-replay">
+        <dl><div><dt>Raw rows</dt><dd id="raw">37,870</dd></div><div><dt>Unique rows after cleaning</dt><dd>37,870</dd></div></dl>
+        <button type="button" id="replay">Load the same file again</button>
+        <output id="replayout">Loaded once.</output>
+      </form></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel retro">
+    <div class="panel-in">
+      <div class="info">
+        <h3>RetroVault</h3>
+        <p>One home for all your games: Steam, GOG and old console classics you add by hand. Sign in with Steam, import your library, and keep a list of what to play next. It looks like early Steam on purpose.</p>
+        <p class="built">React, Node.js, Express, PostgreSQL</p>
+        <p class="links"><a href="https://retrovault-eta.vercel.app">Open RetroVault</a><a href="https://github.com/calin-andrei-rotaru/retrovault">See the code</a></p>
+      </div>
+      <div class="frame">
+        <div class="film"><video src="media/retrovault.mp4" poster="media/retrovault.webp" width="1400" height="880" muted loop playsinline preload="none" aria-label="RetroVault picking a game from the backlog, then switching between its colour themes."></video><button type="button" class="film-btn" hidden>Play</button></div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="time" id="timelapse" aria-labelledby="tl-h">
   <div class="stage">
     <div class="wrap">
       <div class="tl-top">
@@ -74,10 +168,13 @@
   </div>
 </section>
 
-<section class="silver" id="work" aria-labelledby="work-h">
+<section class="work" id="work" aria-labelledby="work-h">
   <div class="wrap">
     <h2 id="work-h">What I do at work</h2>
     <p class="lead">After a merger, B2B telecom services had to move into Orange Romania’s platform. I was a core developer on that move, from design to launch and the support after it. The data went through these steps.</p>
+  </div>
+  <canvas id="flow" aria-hidden="true"></canvas>
+  <div class="wrap">
     <ol class="steps">
       <li><h3>Stage</h3><p>Land the data as it is, so nothing is lost.</p></li>
       <li><h3>Normalize</h3><p>Bring 12+ types of telecom service to one shape.</p></li>
@@ -93,68 +190,24 @@
   </div>
 </section>
 
-<section class="gold" id="projects" aria-labelledby="pr-h">
+<section class="me" aria-labelledby="me-h">
   <div class="wrap">
-    <h2 id="pr-h">Projects you can poke at</h2>
-    <p class="lead">After work I make apps, scripts and games. Three of these have a small working piece on this page.</p>
-
-    <article>
-      <div>
-        <h3>Clean Import</h3>
-        <p>Upload a messy customer file, confirm how the columns match, and get a clean file with a report on every change. A free AI model on your own computer suggests the matches. Plain code does the cleaning, so the same file always gives the same result.</p>
-        <p class="built">Python, FastAPI, Ollama</p>
-        <p class="links"><a href="https://github.com/calin-andrei-rotaru/clean-import">See the code</a></p>
-      </div>
-      <form class="demo" id="d-date">
-        <label for="datein">Type a date the way a customer might</label>
-        <input id="datein" value="03/04/2025" autocomplete="off" maxlength="30">
-        <output for="datein" id="dateout"><b>Left empty</b>Could be day/month or month/day, so it doesn’t guess.</output>
-        <p class="try">Or try <button type="button" data-d="25/04/2025">25/04/2025</button> <button type="button" data-d="31.02.2025">31.02.2025</button> <button type="button" data-d="2025-4-3">2025-4-3</button></p>
-      </form>
-    </article>
-
-    <article>
-      <div>
-        <h3>Support Assistant</h3>
-        <p>An AI agent for an IT help desk. It searches the guides, opens the right ones and drafts a reply with quotes as proof. Code checks that each quote is real, and a person approves every reply. The AI reports facts, and code sets the priority.</p>
-        <p class="built">Python, FastAPI, Ollama, SQLite search</p>
-        <p class="links"><a href="https://github.com/calin-andrei-rotaru/support-assistant">See the code</a></p>
-      </div>
-      <form class="demo" id="d-prio">
-        <fieldset><legend>Who has the problem?</legend>
-          <label><input type="radio" name="who" value="2" checked>One person</label>
-          <label><input type="radio" name="who" value="1">A few people</label>
-          <label><input type="radio" name="who" value="0">Customers</label></fieldset>
-        <fieldset><legend>Can they still work?</legend>
-          <label><input type="radio" name="can" value="2">Yes</label>
-          <label><input type="radio" name="can" value="1" checked>Partly</label>
-          <label><input type="radio" name="can" value="0">No</label></fieldset>
-        <output id="prioout"><b>P4</b>Low priority</output>
-      </form>
-    </article>
-
-    <article>
-      <div>
-        <h3>Aer Iași</h3>
-        <p>The history of air quality in Iași, on a map, with daily reports for PM10 and PM2.5. The pipeline goes from raw to cleaned to ready-to-use data. It runs on Databricks. Loading the same file twice must not change the result, so I tested that.</p>
-        <p class="built">Python, PySpark, Databricks, Next.js, TypeScript</p>
-        <p class="links"><a href="https://air-history-mu.vercel.app">Open the map</a><a href="https://github.com/calin-andrei-rotaru/air-history">See the code</a></p>
-      </div>
-      <form class="demo" id="d-replay">
-        <dl><div><dt>Raw rows</dt><dd id="raw">37,870</dd></div><div><dt>Unique rows after cleaning</dt><dd>37,870</dd></div></dl>
-        <button type="button" id="replay">Load the same file again</button>
-        <output id="replayout">Loaded once.</output>
-      </form>
-    </article>
-
-    <article>
-      <div>
-        <h3>RetroVault</h3>
-        <p>One home for all your games: Steam, GOG and old console classics you add by hand. Sign in with Steam, import your library, and keep a list of what to play next. It looks like early Steam on purpose.</p>
-        <p class="built">React, Node.js, Express, PostgreSQL</p>
-        <p class="links"><a href="https://retrovault-eta.vercel.app">Open RetroVault</a><a href="https://github.com/calin-andrei-rotaru/retrovault">See the code</a></p>
-      </div>
-    </article>
+    <h2 id="me-h">I get cleaned up too.</h2>
+    <p class="lead">This is my own record, as it might arrive in an import.</p>
+    <div class="record" id="record">
+      <table>
+        <thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">What was fixed</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Name</th><td><s aria-hidden="true">ROTARU  calin-andrei</s><b>Călin-Andrei Rotaru</b></td><td>Order, case and missing ă</td></tr>
+          <tr><th scope="row">City</th><td><s aria-hidden="true">iasi ,RO</s><b>Iași, Romania</b></td><td>Country written in full</td></tr>
+          <tr><th scope="row">Job</th><td><s aria-hidden="true">sofware enginer</s><b>Software engineer</b></td><td>Two typos</td></tr>
+          <tr><th scope="row">Company</th><td><s aria-hidden="true">ORANGE SERVICES  </s><b>Orange Services</b></td><td>Case and extra spaces</td></tr>
+          <tr><th scope="row">Since</th><td><s aria-hidden="true">07/24</s><b>July 2024</b></td><td>Date made clear</td></tr>
+          <tr><th scope="row">Works with</th><td><s aria-hidden="true">sql;PL/SQL;pyhton;sql</s><b>SQL, PL/SQL, Python</b></td><td>One typo, one duplicate</td></tr>
+        </tbody>
+      </table>
+      <button type="button" id="mess" hidden>Mess it up again</button>
+    </div>
   </div>
 </section>
 </main>
