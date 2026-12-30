@@ -19,75 +19,58 @@
 <a class="skip" href="#projects">Skip the intro</a>
 <header class="bar" id="bar">
   <a class="bar-name" href="#top">Călin-Andrei Rotaru</a>
-  <nav aria-label="Sections"><a href="#career">Career</a><a href="#projects">Projects</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Sections"><a href="#top">Story</a><a href="#projects">Projects</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
   <button type="button" id="motion" hidden><span>Pause motion</span></button>
 </header>
 
 <main id="main">
-<section class="intro" id="top" aria-label="Where I have worked">
+<section class="intro" id="top" aria-label="My story">
   <div class="pin" id="pin">
-    <div class="layer l-start">
+    <div class="strip" id="strip">
+    <div class="stop s-hi">
+      <h1>Hi, I’m <span id="name">Călin.</span></h1>
+      <div class="pic" aria-hidden="true"></div>
       <div class="say">
-        <h1 id="h1"><span>I turn messy</span> <span>data into data</span> <span>you can use.</span></h1>
-        <p class="lead">I’m Călin-Andrei Rotaru, a software engineer in Iași, Romania. I build data pipelines, migrations and the links between systems.</p>
-        <p class="small">Scroll to see where I’ve worked, and what I did there.</p>
+        <p class="lead">I’m a software engineer in Iași, Romania. I turn messy data into data you can use.</p>
+        <p class="small">Scroll and follow the line. It’s how I got here.</p>
       </div>
     </div>
-    <article class="layer l-osram" id="career">
+    <article class="stop s-learner">
       <div class="say">
-        <h2>OSRAM Continental</h2>
-        <p class="when">Trainee, June to August 2020</p>
-        <p class="lead">Car lighting that adapts to the road, with LiDAR and cars that talk to each other.</p>
+        <h2>First, I learned to look closely.</h2>
+        <p class="lead">I started with cars that read the road and talk to each other. Then came automated tests, which check that a thing really works.</p>
+        <p class="small">2020 to 2021</p>
       </div>
+      <div class="pic" aria-hidden="true"></div>
     </article>
-    <article class="layer l-centric">
+    <article class="stop s-builder">
       <div class="say">
-        <h2>Centric</h2>
-        <p class="when">Trainee, June to July 2021</p>
-        <p class="lead">Writing and running automated tests.</p>
-        <p class="small"><b>Picked up:</b> Selenium</p>
+        <h2>Then I built things people use.</h2>
+        <p class="lead">I went from hunting bugs to making web apps, and picked up SQL and JavaScript on the way.</p>
+        <p class="small">2021 to 2022</p>
       </div>
+      <div class="pic" aria-hidden="true"></div>
     </article>
-    <article class="layer l-apps">
+    <article class="stop s-fixer">
       <div class="say">
-        <h2>Counsel Group Frankfurt</h2>
-        <p class="when">Intern, then junior low-code developer, September 2021 to May 2022</p>
-        <p class="lead">Supporting applications and hunting bugs, then building web apps for TÜV SÜD and FELB.</p>
-        <p class="small"><b>Picked up:</b> SQL, JavaScript, OutSystems</p>
+        <h2>Now I untangle data.</h2>
+        <p class="lead">I looked after scheduled data loads, then helped move telecom services from one system to another. A mess goes in. Something you can trust comes out.</p>
+        <p class="small">2022 to today</p>
       </div>
+      <div class="pic" aria-hidden="true"></div>
     </article>
-    <article class="layer l-loads">
+    <article class="stop s-maker">
       <div class="say">
-        <h2>Counsel Group Frankfurt</h2>
-        <p class="when">Application engineer, June 2022 to July 2024</p>
-        <p class="lead">Watching over scheduled data loads and improving apps for car makers, including BMW.</p>
-        <p class="small"><b>Picked up:</b> Oracle Database, Oracle APEX, Informatica PowerCenter</p>
+        <h2>After work, I make my own things.</h2>
+        <p class="lead">A home for all your games. A map of the air in my city. Two AI tools that let plain code check the facts.</p>
+        <p class="small">Keep scrolling to see them run.</p>
       </div>
+      <div class="pic" aria-hidden="true"></div>
     </article>
-    <article class="layer l-orange">
-      <div class="say">
-        <h2>Orange Services</h2>
-        <p class="when">Software engineer, July 2024 to today</p>
-        <p class="lead">Moving telecom services between systems, building import pipelines and writing Python tools.</p>
-        <p class="small"><b>Picked up:</b> PL/SQL, Python, REST APIs, SNMP, LDAP</p>
-      </div>
-    </article>
-    <div class="layer l-today">
-      <div class="say">
-        <h2>And after work, I build these.</h2>
-        <p class="lead">Four projects of my own. Keep scrolling to see them run.</p>
-        <p class="small"><b>Picked up:</b> FastAPI, local AI models</p>
-      </div>
     </div>
-    <div class="rail" id="rail" hidden>
-      <p class="date" id="date">Jun 2020</p>
-      <div class="track" id="track">
-        <div class="jobs" aria-hidden="true"><i style="--a:0;--n:3"></i><i style="--a:12;--n:2"></i><i style="--a:15;--n:9"></i><i style="--a:24;--n:25"></i><i style="--a:49;--n:30"></i><i class="study" style="--a:55;--n:12"><span>Master’s degree</span></i></div>
-        <input type="range" id="scrub" min="0" max="78" value="0" aria-label="Move through my career">
-        <div class="years" aria-hidden="true"><span style="--a:0">2020</span><span style="--a:7">2021</span><span style="--a:19">2022</span><span style="--a:31">2023</span><span style="--a:43">2024</span><span style="--a:55">2025</span><span style="--a:67">2026</span></div>
-      </div>
-      <button type="button" id="play">Play</button>
-    </div>
+    <nav class="chapters" id="chapters" aria-label="Chapters of my story" hidden>
+      <button type="button">Hello</button><button type="button">Learner</button><button type="button">Builder</button><button type="button">Fixer</button><button type="button">Maker</button>
+    </nav>
   </div>
 </section>
 
@@ -198,6 +181,13 @@
       <p>I defined and tested a REST interface between a wholesale portal and a ticketing system.</p>
       <p>I write unit tests for database code and take changes from development to production.</p>
     </div>
+    <h3 class="places-h">Where I’ve worked</h3>
+    <ul class="places">
+      <li><b>Orange Services</b><span>Software engineer</span><span>July 2024 to today</span></li>
+      <li><b>Counsel Group Frankfurt</b><span>Intern, junior low-code developer, then application engineer</span><span>September 2021 to July 2024</span></li>
+      <li><b>Centric</b><span>Trainee, automated tests</span><span>June to July 2021</span></li>
+      <li><b>OSRAM Continental</b><span>Trainee, car lighting</span><span>June to August 2020</span></li>
+    </ul>
   </div>
 </section>
 

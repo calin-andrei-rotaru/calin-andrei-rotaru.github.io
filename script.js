@@ -33,224 +33,154 @@ function loop(el, draw) {
   return me;
 }
 
-// Career. The same blocks rebuild themselves into what I did at each job.
+// Story. One line writes my name, then draws every stop on the way.
 let seed = 7;
 const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-const N = 480;
-const bits = Array.from({length: N}, () => ({x: rnd(), y: rnd(), v: rnd(), vx: .008 + rnd() * .022, sway: rnd() * 6.28, spin: rnd() * 6.28, wait: rnd() * .45, px: 0, py: 0}));
 const mix = (a, b, t) => a + (b - a) * t;
-const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
-// Points around a car seen from above, 44 of them: 34 for the body, 10 for the windows.
-const carPoint = (k, L = 3.1, H = 1.45) => {
-  if (k >= 34) return [(k < 39 ? .62 : -.75), (((k - 34) % 5) - 2) * .24];
-  const at = k / 34 * 2 * (L + H), x = at < L ? at : at < L + H ? L : at < 2 * L + H ? 2 * L + H - at : 0, y = at < L ? 0 : at < L + H ? at - L : at < 2 * L + H ? H : 2 * (L + H) - at;
-  return [(x - L / 2) * (Math.abs(y - H / 2) > .7 ? .93 : 1), y - H / 2];
-};
-const TILES = ["#0a5a4a", "#28399a", "#005d83", "#3a4532"], NAMES = ["Clean Import", "Support Assistant", "Aer Iași", "RetroVault"];
-const inApp = (c, r) => r < 2 ? 1 : c < 5 && r > 2 ? (r % 3 === 2 ? 0 : 2) : c > 5 && r > 2 && r < 7 && (c - 6) % 6 < 5 ? 3 + Math.floor((c - 6) / 6) : c > 5 && r > 8 && (c - 6) % 3 < 2 && 20 - r <= [4, 7, 5, 9, 8, 11][Math.floor((c - 6) / 3)] ? 6 : 0;
-// Each scene places block i: o.x, o.y, o.w, o.h, turn o.r, colour o.c, opacity o.a. T is time, q runs from 0 to 1 while the scene is up.
-const SCENES = [
-  function loose(o, i, d, T, q, A) {
-    const drift = (d.x + T * d.vx) % 1.08 - .04;
-    o.x = (A.small ? drift : i % 4 ? .66 + drift * .36 : drift) * A.W;
-    o.y = ((A.small ? mix(Math.min(.86, under.start / A.H), 1, d.y) : i % 4 ? d.y : d.y < .5 ? d.y * .16 : .9 + (d.y - .5) * .2) + Math.sin(T * .35 + d.sway) * .018) * A.H;
-    const s = 3 + d.v * d.v * (A.small ? 8 : 15);
-    o.w = s * (1 + hash(i) * 1.8); o.h = s; o.r = d.spin + T * d.vx * 12;
-    o.c = d.v > .6 ? "#ffd9b0" : "#e0965a"; o.a = .45 + d.v * .5;
-    // Keep clear of the headline.
-    if (!A.small) o.a *= clamp(Math.max((o.x / A.W - .72) * 12, (.1 - o.y / A.H) * 14, (o.y / A.H - .9) * 14));
-  },
-  function headlights(o, i, d, T, q, A) {
-    const X = x => A.cx + (x - 8) * A.u, Y = y => A.cy + (y - 4.5) * A.u, u = A.u;
-    const cx = 11.4 - 3 * Math.sin(T * .5), cy = 3.3, ex = 1.7, ey = 5.7, lx = ex + 1.7;
-    o.r = 0; o.a = 1; o.w = o.h = u * .16;
-    if (i < 88) {
-      const other = i >= 44, [x, y] = carPoint(i % 44);
-      o.x = X((other ? cx - x : ex + x)); o.y = Y((other ? cy : ey) + y); o.w = o.h = u * .24; o.c = other ? "#8fd0ff" : "#fff";
-    } else if (i < 100) {
-      const t = ((i - 88) / 12 + T * .25) % 1;
-      o.x = X(mix(ex + 1.2, cx - 1.6, t)); o.y = Y(mix(ey - .8, cy + .7, t) - Math.sin(t * 3.14) * .2); o.c = "#8fd0ff"; o.a = Math.sin(t * 3.14); o.w = o.h = u * .13;
-    } else if (i < 172) {
-      const lane = (i - 100) % 3, n = Math.floor((i - 100) / 3), x = ((n / 24 * 17 - T * 2.2) % 17 + 17) % 17 - .5;
-      o.x = X(x); o.y = Y([1.9, 4.5, 7.1][lane]); o.w = u * (lane === 1 ? .42 : .62); o.h = u * .08; o.c = "#64758a"; o.a = clamp(x * 2) * clamp((16 - x) * 2) * (lane === 1 && n % 2 ? 0 : 1);
-    } else {
-      // The beam: rings of LiDAR points that go dark around the other car.
-      const k = i - 172, ring = Math.floor(k / 22), th = ((k % 22) / 21 - .5) * .84 - .05, rad = 1 + ring * .86;
-      const x = lx + Math.cos(th) * rad, y = ey + Math.sin(th) * rad, to = Math.atan2(cy - ey, cx - lx), far = Math.hypot(cx - lx, cy - ey);
-      const shade = Math.abs(th - to) < Math.asin(Math.min(.9, 1.15 / far)) && rad > far - 2.4, scan = Math.max(0, 1 - Math.abs(((T * 6) % 18) - rad) / 1.6);
-      o.x = X(x); o.y = Y(y); o.w = o.h = u * (.13 + .1 * scan); o.c = shade ? "#3b4c60" : "#ffdf94"; o.a = shade ? .55 : clamp(1.05 - rad / 17 + scan * .4);
+// Drawings use M, L and C as in SVG, plus "O cx cy r" for a full circle that starts and ends at its lowest point.
+function trace(d) {
+  const out = [];
+  let x = 0, y = 0;
+  for (const [, c, nums] of d.matchAll(/([MLCO])([^MLCO]*)/g)) {
+    const n = nums.trim().split(/[\s,]+/).map(Number);
+    if (c === "O") { for (let i = 0; i <= 28; i++) { const a = Math.PI / 2 - i / 28 * 2 * Math.PI; out.push([n[0] + Math.cos(a) * n[2], n[1] + Math.sin(a) * n[2]]); } [x, y] = out.at(-1); continue; }
+    for (let i = 0; i < n.length; i += c === "C" ? 6 : 2) {
+      if (c === "C") for (let s = 1; s <= 20; s++) {
+        const t = s / 20, u = 1 - t, k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+        out.push([k[0] * x + k[1] * n[i] + k[2] * n[i + 2] + k[3] * n[i + 4], k[0] * y + k[1] * n[i + 1] + k[2] * n[i + 3] + k[3] * n[i + 5]]);
+      } else out.push([n[i], n[i + 1]]);
+      [x, y] = out.at(-1);
     }
-  },
-  function tests(o, i, d, T, q, A) {
-    const c = i % 24, r = Math.floor(i / 24), s = A.cell, at = (c + r) / 42 * .8 + d.v * .12, since = q * 1.15 - at;
-    const seg = (x, y, X, Y) => { const t = clamp(((c - x) * (X - x) + (r - y) * (Y - y)) / ((X - x) ** 2 + (Y - y) ** 2)); return Math.hypot(c - x - t * (X - x), r - y - t * (Y - y)); };
-    const tick = Math.min(seg(5, 10, 10, 15), seg(10, 15, 19, 4)) < 1.45, bad = d.v > .95 && since < .16;
-    o.x = A.gx + (c + .5) * s; o.y = A.gy + (r + .5) * s; o.r = 0; o.a = 1;
-    const size = since > 0 ? .88 : .3 + .12 * Math.sin(T * 5 - (c + r) * .5);
-    o.w = o.h = s * size; o.c = since <= 0 ? "#7c8b98" : bad ? "#b4431f" : tick ? "#0b7a55" : "#9dabb6";
-  },
-  function apps(o, i, d, T, q, A) {
-    const c = i % 24, r = Math.floor(i / 24), s = A.cell, part = inApp(c, r);
-    const go = part ? 1 - ease(clamp(q * 1.7 - [0, 0, .15, .3, .42, .54, .6][part])) : 0;
-    o.x = A.gx + (c + .5) * s + [0, 0, -9, 0, 0, 0, 0][part] * s * go; o.y = A.gy + (r + .5) * s + [0, -7, 0, -9, -9, -9, 8][part] * s * go;
-    o.r = 0; o.a = part ? 1 - go * .7 : .5; o.w = o.h = part ? s * (part === 2 ? .9 : 1) + (part === 2 ? 0 : .6) : s * .14;
-    o.c = part === 1 ? (r === 0 && c < 3 ? "#edb92e" : INK) : part === 2 ? "#8b9cab" : part === 6 ? (c > 20 ? "#edb92e" : "#2f6d9e") : part ? (r === 3 ? "#5d7284" : "#c9d3da") : "#8b9cab";
-  },
-  function loads(o, i, d, T, q, A) {
-    // Eight lanes of scheduled loads run past the "now" line. A failed one is caught and fixed.
-    const lane = i % 8, col = Math.floor(i / 8), cw = A.w / 60, move = T * (2.2 + lane % 3 * .5), at = Math.floor(move) + col, x = col - (move % 1);
-    const span = 9 + lane * 5 % 7, job = Math.floor(at / span) * 13 + lane, on = at % span < 3 + hash(job) * (span - 4), done = x < 39, bad = hash(job + .5) > .84;
-    const h = A.h / 8 * .56;
-    o.x = A.x + (x + .5) * cw; o.y = A.y + (lane + .5) * A.h / 8; o.r = 0; o.w = on ? cw + .6 : 2; o.h = on ? h * (done ? 1 : .34) : 2;
-    o.a = clamp(x / 4) * clamp((59 - x) / 3) * (on ? 1 : .4); o.c = !on ? "#9fb2c1" : !done ? "#7d95a8" : bad ? (x > 30 ? "#ff8f5c" : "#edb92e") : "#dbe5ec";
-  },
-  function move(o, i, d, T, q, A) {
-    // Services leave the old system in any shape and arrive in one.
-    const t = (i / N + T * .035) % 1, s = Math.min(A.w * .3 / 10, A.h * .8 / 16), slot = i % 160;
-    const lx = A.x + (.02 + d.x * .28) * A.w, ly = A.cy + (d.y - .5) * s * 15, rx = A.x + A.w - s * (9.5 - slot % 10), ry = A.cy + (Math.floor(slot / 10) - 7.5) * s;
-    const k = ease(ramp(t, .33, .66)), gate = Math.sin(k * 3.14);
-    o.x = mix(lx, rx, k) + Math.sin(T + d.sway) * 3 * (1 - k); o.y = mix(ly, ry, k) + (A.cy + (d.y - .5) * s * 4 - mix(ly, ry, k)) * gate * .75;
-    const tidy = ramp(k, .4, .6);
-    o.r = (d.spin - 3.14) * .5 * (1 - tidy); o.w = s * mix(.35 + d.v * 1.2, .86, tidy); o.h = s * mix(.35 + hash(i) * .8, .86, tidy);
-    o.c = k > .5 ? "#fff" : "#7a2f0c"; o.a = Math.min(clamp(t * 14), clamp((1 - t) * 14));
-  },
-  function projects(o, i, d, T, q, A) {
-    const tile = i % 4, k = Math.floor(i / 4), c = k % 12, r = Math.floor(k / 12), gap = A.small ? 16 : 34, s = Math.min((A.w - gap) / 24, (A.h - gap - (A.small ? 34 : 56)) / 20);
-    const w = s * 24 + gap, h = s * 20 + gap + (A.small ? 18 : 26);
-    o.x = A.cx - w / 2 + (tile % 2) * (s * 12 + gap) + (c + .5) * s; o.y = A.cy - h / 2 + (tile > 1) * (s * 10 + gap + (A.small ? 18 : 26)) + (r + .5) * s + Math.sin(T * 1.1 + tile * 1.6) * 5;
-    o.r = 0; o.a = 1; o.w = o.h = s + .6;
-    const light = [r === 2 && c > 0 && c < 8 || r > 3 && r < 9 && r % 2 === 0 && c > 0 && c < 11, c < 3 && r % 2 === 1 || r === 3 && c > 4 && c < 10 || r === 7 && c > 4 && c < 8, r === Math.round(6 - 2.6 * Math.sin(c * .75)), (c === 4 || c === 7) && r > 2 && r < 7 || r === 7 && c > 3 && c < 8][tile];
-    o.c = light ? ["#8fe0c6", "#aebcff", "#8fdcff", "#c6d977"][tile] : TILES[tile];
-  },
+  }
+  return out;
+}
+const knot = Array.from({length: 420}, (_, i) => { const t = i / 419; return [20 + 22 * t + 16 * Math.sin(t * 47 - 1) * (1 - t * .7), 35 + (22 * Math.cos(t * 38 + .6) + 5 * Math.sin(t * 71)) * (1 - t * t)]; });
+const tidy = "C50,35 60,35 62,30 C64,22 64,12 72,12 " + [0, 1, 2, 3, 4, 5].map(r => { const y = 12 + r * 8, x = r % 2 ? 72 : 124, o = r % 2 ? 66 : 130; return `L${x},${y} C${o},${y} ${o},${y + 8} ${x},${y + 8}`; }).join(" ") + " L134,60";
+// w and h are the size of the drawing. extra holds strokes that appear once the line is past the given point.
+const ART = [
+  {w: 196, h: 92, line: trace("M43,26 C36,4 4,10 4,48 C4,86 34,88 47,63 C47,46 62,37 74,47 C62,37 47,46 47,63 C47,81 66,83 74,62 L77,46 C74,60 71,79 82,78 C96,76 110,34 110,16 C110,3 100,4 98,20 C96,40 95,79 109,78 C119,77 125,60 129,46 C126,60 122,79 133,78 C141,77 146,60 149,46 L146,78 C148,60 155,45 164,45 C174,45 169,64 169,70 C169,80 180,80 196,72"),
+    extra: [[.5, trace("M54,20 C56,31 71,31 73,20")], [.84, trace("O131,31 1.6")]]},
+  {w: 122, h: 64, line: trace("M0,58 L30,58 O30,51 7 L66,58 O66,51 7 L78,58 C83,58 83,54 83,50 C83,42 77,41 67,40 C61,31 56,26 48,26 L36,26 C27,26 23,34 19,40 C12,41 11,50 15,52 L83,50 C83,56 84,58 88,58 L122,58"),
+    extra: [[.72, trace("M29,39 L33,31 L45,31 L45,39 L29,39")], [.84, trace("M89,42 C92,45 92,49 90,52")], [.88, trace("M96,37 C101,43 101,49 98,54")], [.92, trace("M103,32 C110,41 110,48 106,54")], [.76, trace("M49,39 L49,31 C54,31 58,36 60,39 L49,39")]]},
+  {w: 120, h: 64, line: trace("M0,60 L10,60 L10,6 L110,6 L110,60 L10,60 L10,52 L34,52 C38,52 38,44 34,44 L20,44 C16,44 16,36 20,36 L34,36 C38,36 38,28 34,28 L10,28 L10,18 L110,18 L44,18 L44,60 L52,60 L52,46 L60,46 L60,60 L66,60 L66,36 L74,36 L74,60 L80,60 L80,42 L88,42 L88,60 L94,60 L94,27 L102,27 L102,60 L120,60"),
+    extra: [[.3, trace("O16,13.4 1.4")], [.32, trace("O22,13.4 1.4")], [.34, trace("O28,13.4 1.4")]]},
+  {w: 134, h: 70, line: [...trace(`M0,60 C5,60 3,50 ${knot[0].join(",")}`), ...knot, ...trace("M" + knot.at(-1).join(",") + tidy).slice(1)], extra: []},
+  {w: 122, h: 72, line: trace("M0,62 L6,62 C1,50 8,36 18,36 L40,36 C50,36 57,50 52,62 C49,67 44,62 40,56 L18,56 C14,62 9,67 6,62 C2,50 8,36 18,36 L28,31 C15,16 18,2 28,2 C38,2 41,16 28,31 C42,36 54,36 62,32 L65,24 L65,8 C65,5 66,4 69,4 L108,4 C111,4 112,5 112,8 L112,20 C112,23 111,24 108,24 L73,24 L62,32 C62,40 68,38 74,38 L116,38 L116,66 L74,66 L74,38 L74,47 L116,47 L116,56 L74,56 L74,66 L95,66 L95,38 L95,72"),
+    extra: [[.3, trace("M14,46 L24,46 L19,46 L19,41 L19,51")], [.32, trace("O39,49 2.6")], [.34, trace("O45,45 2.6")], [.45, trace("O28,18 4")], [.68, trace("M73,11 L104,11")], [.7, trace("M73,17 L94,17")]]},
 ];
-// How long each scene stays, how long a change takes, and which months it covers (month 0 is June 2020).
-const HOLD = [.35, 1, .9, 1, .9, 1, .5], CHANGE = .6, SPAN = [[0, 0], [0, 2], [12, 13], [15, 23], [24, 48], [49, 78], [78, 78]];
-const starts = HOLD.map((_, i) => HOLD.slice(0, i).reduce((a, b) => a + b + CHANGE, 0)), LENGTH = starts.at(-1) + HOLD.at(-1);
-function where(p) {
-  const at = p * LENGTH, k = starts.findLastIndex(s => s <= at), over = at - starts[k] - HOLD[k], f = k < HOLD.length - 1 ? clamp(over / CHANGE) : 0;
-  return {at, k, f, month: f ? mix(SPAN[k][1], SPAN[k + 1][0], f) : mix(...SPAN[k], clamp((at - starts[k]) / HOLD[k]))};
-}
-const during = (k, at) => clamp((at - starts[k] + CHANGE * .5) / (HOLD[k] * .85 + CHANGE * .5));
-let pointer = null;
-// On phones the pictures start right below the longest text.
-const under = {start: 0, jobs: 0};
-const measure = () => {
-  const ends = layers.map(l => l.querySelector(".say").lastElementChild.getBoundingClientRect().bottom - l.getBoundingClientRect().top);
-  under.start = ends[0] + 14; under.jobs = Math.max(...ends.slice(1)) + 34;
-};
-function career(canvas, {at, k, f}, T, still) {
-  const [g, W, H] = fit(canvas), small = W <= 760, margin = Math.max(20, (W - 1248) / 2);
-  const x = small ? 22 : W * .44 + 30, y = small ? Math.max(H * .44, under.jobs) : H * .1, w = (small ? W - 22 : W - margin) - x, h = small ? H - y - 14 : H * .8;
-  const cell = Math.min(w / 24, h / 20);
-  const A = {W, H, small, x, y, w, h, cx: x + w / 2, cy: y + h / 2, u: Math.min(w / 16, h / 7), cell, gx: x + (w - cell * 24) / (small ? 2 : 1), gy: y + (h - cell * 20) / 2};
-  const edge = f ? W * (1 - ease(f)) : W + 1, a = {}, b = {}, qa = still ? 1 : during(k, at), qb = f ? during(k + 1, at) : 0;
-  // Labels that belong to a scene, behind the blocks.
-  const label = (s, lx, ly, align = "left", c = INK) => { g.fillStyle = c; g.textAlign = align; g.fillText(s, lx, ly); };
-  g.font = `600 ${small ? 13 : 16}px Archivo, sans-serif`;
-  const show = 1 - clamp(f * 5);
-  g.globalAlpha = still ? 1 : show * clamp((at - starts[k] + .1) * 6);
-  if (k === 4) { g.fillStyle = "#fff"; g.fillRect(A.x + A.w * 39.5 / 60, A.y - 8, 2, A.h + 8); label("Now", A.x + A.w * 39.5 / 60, A.y - 16, "center", "#fff"); }
-  if (k === 5) { const top = A.cy - Math.min(A.w * .3 / 10, A.h * .8 / 16) * 8 - 18; label("Before the merger", A.x, top); label(small ? "Orange’s platform" : "Orange Romania’s platform", A.x + A.w, top, "right"); }
-  for (let i = 0; i < N; i++) {
-    const d = bits[i];
-    SCENES[k](a, i, d, T, qa, A);
-    if (k === 0) {
-      const dx = pointer ? a.x - pointer.x : 0, dy = pointer ? a.y - pointer.y : 0, r = Math.hypot(dx, dy) || 1, push = pointer ? Math.max(0, 1 - r / 150) ** 2 * 80 : 0;
-      d.px += (dx / r * push - d.px) * .12; d.py += (dy / r * push - d.py) * .12;
-      a.x += d.px; a.y += d.py;
-    }
-    if (f) {
-      SCENES[k + 1](b, i, d, T, qb, A);
-      const t = ease(clamp(f * 1.45 - d.wait)), lift = Math.sin(t * 3.14) * (d.y - .5) * H * .22;
-      a.x = mix(a.x, b.x, t); a.y = mix(a.y, b.y, t) + lift; a.w = mix(a.w, b.w, t); a.h = mix(a.h, b.h, t); a.r = mix(a.r, b.r, t) + Math.sin(t * 3.14) * (d.x - .5) * 3; a.a = mix(a.a, b.a, t);
-      if (a.x > edge) a.c = b.c;
-    }
-    if (a.a <= 0) continue;
-    g.globalAlpha = a.a; g.fillStyle = a.c;
-    if (Math.abs(a.r) > .001) { g.save(); g.translate(a.x, a.y); g.rotate(a.r); g.fillRect(-a.w / 2, -a.h / 2, a.w, a.h); g.restore(); }
-    else g.fillRect(a.x - a.w / 2, a.y - a.h / 2, a.w, a.h);
+const LOOK = [["#6f4120", PAPER, GOLD], ["#8a4f28", PAPER, GOLD], [SILVER, INK, "#a83c1a"], ["#e6ebee", INK, "#a83c1a"], [GOLD, INK, PAPER]];
+const blend = (a, b, t) => { const p = s => s === PAPER ? [255, 255, 255] : [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(mix(v, y[i], t))).join()})`; };
+// Points every 4 pixels, so speed is even and the line can bend.
+function even(points) {
+  const out = [points[0]];
+  let [px, py] = points[0], left = 4;
+  for (let [x, y] of points.slice(1)) {
+    let d = Math.hypot(x - px, y - py);
+    while (d >= left) { px += (x - px) * left / d; py += (y - py) * left / d; out.push([px, py]); d = Math.hypot(x - px, y - py); left = 4; }
+    left -= d; px = x; py = y;
   }
-  if (k === 6) {
-    g.globalAlpha = still ? 1 : clamp((at - starts[6] + .1) * 6);
-    const gap = small ? 16 : 34, more = small ? 18 : 26, s = Math.min((A.w - gap) / 24, (A.h - gap - (small ? 34 : 56)) / 20);
-    NAMES.forEach((n, i) => label(n, A.cx - s * 12 - gap / 2 + (i % 2) * (s * 12 + gap), A.cy - (s * 20 + gap + more) / 2 + (i > 1) * (s * 10 + gap + more) + s * 10 + (small ? 19 : 28)));
-  }
-  g.globalAlpha = 1;
-  return 1 - edge / W;
+  return out;
 }
-const intro = $("top"), pin = $("pin"), layers = [...pin.querySelectorAll(".layer")], newCanvas = parent => parent.appendChild(Object.assign(document.createElement("canvas"), {ariaHidden: "true"}));
-let introLoop, current = 0;
-measure(); addEventListener("resize", measure); document.fonts.ready.then(measure);
+const place = (k, x, y, w, h) => { const a = ART[k], s = Math.min(w / a.w, h / a.h), ox = x + (k ? (w - a.w * s) / 2 : 0), oy = y + (h - a.h * s) / 2; return p => [ox + p[0] * s, oy + p[1] * s]; };
+function stroke(g, pts, from, to) {
+  if (to - from < 1) return;
+  g.beginPath(); g.moveTo(...pts[from]);
+  for (let i = from + 1; i <= to; i++) g.lineTo(...pts[i]);
+  g.stroke();
+}
+const intro = $("top"), pin = $("pin"), strip = $("strip"), stops = [...strip.querySelectorAll(".stop")], pics = stops.map(s => s.querySelector(".pic"));
+const newCanvas = parent => parent.appendChild(Object.assign(document.createElement("canvas"), {ariaHidden: "true"}));
+$("name").className = "vh";
+let introLoop;
 if (calm) {
-  // No pinning and no movement: each job gets its own still picture.
-  const stills = layers.map(newCanvas);
-  const drawStills = () => stills.forEach((c, k) => career(c, {at: starts[k], k, f: 0}, 4, true));
+  // No pinning and no movement: every stop gets its finished drawing.
+  const stills = pics.map(newCanvas);
+  const drawStills = () => stills.forEach((c, k) => {
+    const [g, w, h] = fit(c), to = place(k, 6, 6, w - 12, h - 12), base = clamp(w / 130, 3, 5);
+    g.strokeStyle = LOOK[k][1]; g.lineWidth = k ? base : base * 2; g.lineCap = g.lineJoin = "round";
+    for (const line of [ART[k].line, ...ART[k].extra.map(e => e[1])]) stroke(g, line.map(to), 0, line.length - 1);
+  });
   addEventListener("resize", drawStills);
-  document.fonts.ready.then(drawStills);
   drawStills();
 } else {
   intro.classList.add("run");
-  $("rail").hidden = false;
-  const canvas = newCanvas(pin), scrub = $("scrub"), play = $("play"), MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+  const canvas = newCanvas(pin), chapters = $("chapters"), tabs = [...chapters.children];
+  chapters.hidden = false;
+  pin.append(chapters);
+  // The scroll rests at every stop (REST) and takes one step to reach the next.
+  const REST = [.12, .75, .75, .75, .8], starts = REST.map((_, i) => REST.slice(0, i).reduce((a, b) => a + b + 1, 0)), LENGTH = starts.at(-1) + REST.at(-1), EARLY = .4;
   const room = () => intro.offsetHeight - pin.offsetHeight;
-  let shown = -1;
-  introLoop = loop(pin, T => {
-    const now = where(clamp((pin.offsetTop) / room())), edge = career(canvas, now, T);
-    layers.forEach((l, i) => l.style.setProperty("--in", i <= now.k ? 1 : i === now.k + 1 ? Math.max(0, edge).toFixed(4) : 0));
-    current = now.f > .5 ? now.k + 1 : now.k;
-    layers.forEach((l, i) => { if (l.inert !== (i !== current)) l.inert = i !== current; });
-    $("track").style.setProperty("--m", (now.month + (now.k > 0 ? 1 : 0)).toFixed(2));
-    const month = Math.round(now.month);
-    if (month !== shown) {
-      shown = month;
-      const m = month + 5;
-      $("date").textContent = `${MONTHS[m % 12]} ${2020 + Math.floor(m / 12)}`;
-      scrub.value = month;
+  let W, H, path, spans, extras, base;
+  function lay() {
+    W = pin.clientWidth; H = pin.clientHeight;
+    base = clamp(W / 300, 3.2, 5);
+    const floor = H - chapters.offsetHeight - 14, origin = strip.getBoundingClientRect(), r = clamp(W * .12, 40, 150);
+    path = []; spans = []; extras = [];
+    ART.forEach((art, k) => {
+      const b = pics[k].getBoundingClientRect(), to = place(k, b.left - origin.left, b.top - origin.top, b.width, b.height), pts = art.line.map(to);
+      if (k) {
+        // From the last drawing, under the words, up to the next one.
+        const [x0, y0] = path.at(-1), [x1, y1] = pts[0], q = Math.min(r, (x1 - x0) / 4), words = stops[k].querySelector("h2").getBoundingClientRect().left - origin.left, o = W > 760 ? Math.min(q, Math.max(16, (words - x0) / 2)) : q;
+        path.push(...even([[x0, y0], ...trace(`M${x0},${y0} C${x0 + o},${y0} ${x0 + o * .8},${floor} ${x0 + o * 2},${floor} L${x1 - q * 2},${floor} C${x1 - q * .8},${floor} ${x1 - q},${y1} ${x1},${y1}`).slice(1)]).slice(1));
+      }
+      const from = path.length;
+      path.push(...even(pts));
+      spans.push([from, path.length - 1]);
+      for (const [at, line] of art.extra) extras.push({k, at: mix(from, path.length - 1, at), pts: even(line.map(to))});
+    });
+    const [x, y] = path.at(-1);
+    path.push(...even([[x, y], [x, H + 40]]).slice(1));
+  }
+  let mouse = null, current = -1;
+  function draw(T) {
+    const p = clamp(pin.offsetTop / room()), at = p * LENGTH, k = starts.findLastIndex(s => s <= at), rest = at - starts[k], f = k < 4 ? clamp(rest - REST[k]) : 0;
+    const [g] = fit(canvas), cam = (k + f * f * (3 - 2 * f)) * W;
+    // How much of the line is drawn. My name writes itself when the page opens.
+    const [a, b] = spans[k], next = spans[k + 1];
+    let end = k ? mix(mix(a, b, EARLY), b, clamp(rest / (REST[k] * .7))) : b * clamp((T - .3) / 2.6);
+    if (f) end = Math.max(k ? 0 : end, mix(k ? b : end, mix(next[0], next[1], EARLY), f));
+    if (k === 4) end = mix(end, path.length - 1, ramp(rest, REST[4] * .75, REST[4]));
+    end = Math.min(path.length - 1, Math.floor(end));
+    const to = LOOK[Math.min(4, k + 1)], ink = f > .36 ? to[1] : LOOK[k][1], spot = blend(LOOK[k][2], to[2], f);
+    pin.style.backgroundColor = blend(LOOK[k][0], to[0], f); pin.style.color = ink;
+    strip.style.transform = `translateX(${-cam}px)`;
+    const now = f > .5 ? k + 1 : k;
+    if (now !== current) { current = now; tabs.forEach((t, i) => i === now ? t.setAttribute("aria-current", "step") : t.removeAttribute("aria-current")); }
+    // The line hangs a little loose, and moves out of the pointer's way.
+    const bend = ([x, y]) => {
+      x -= cam; y += Math.sin(T * 1.4 + (x + cam) * .011) * 1.8;
+      if (mouse) { const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1; if (d < 110) { const push = (1 - d / 110) ** 2 * 34; x += dx / d * push; y += dy / d * push; } }
+      return [x, y];
+    };
+    const seen = i => path[i][0] > cam - 60 && path[i][0] < cam + W + 60;
+    g.strokeStyle = ink; g.fillStyle = spot; g.lineCap = g.lineJoin = "round";
+    const thick = i => base * (1 + 1.5 * clamp(1 - (i - spans[0][1]) / 90));
+    for (let i = 0; i < end;) {
+      if (!seen(i)) { i++; continue; }
+      const wide = thick(i), bit = [bend(path[i])];
+      while (i < end && seen(i) && (thick(i) === wide || bit.length < 5)) bit.push(bend(path[++i]));
+      g.lineWidth = wide; stroke(g, bit, 0, bit.length - 1);
+      if (!seen(i)) i++;
     }
-    const place = layers[current].querySelector("h2")?.textContent;
-    scrub.ariaValueText = place ? `${$("date").textContent}, ${place}` : $("date").textContent;
-  });
+    for (const e of extras) {
+      const n = Math.floor(clamp((end - e.at) / 30) * (e.pts.length - 1));
+      if (n < 1 || Math.abs(e.k * W - cam) > W) continue;
+      g.lineWidth = e.k ? base : base * 2.5; stroke(g, e.pts.map(bend), 0, n);
+    }
+    const dot = (i, r) => { const [x, y] = bend(path[i]); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    for (let i = spans[0][1] + 40 + Math.floor(T * 22) % 60; i < end - 8; i += 60) if (seen(i)) dot(i, base * 1.15);
+    if (end > 0) dot(end, base * 2.3);
+  }
+  lay();
+  introLoop = loop(pin, draw);
   introLoop.redraw();
-  // Links to "Career" land on the first job.
-  const goTo = at => scrollTo({top: intro.offsetTop + at / LENGTH * room(), behavior: "instant"});
-  const anchor = Object.assign(document.createElement("span"), {className: "anchor"});
-  layers[1].removeAttribute("id"); anchor.id = "career"; intro.append(anchor);
-  const placeAnchor = () => { anchor.style.top = `${(starts[1] + .15) / LENGTH * room()}px`; };
-  placeAnchor(); addEventListener("resize", placeAnchor);
-  let run = 0;
-  const stop = () => { cancelAnimationFrame(run); run = 0; play.textContent = "Play"; };
-  scrub.oninput = () => {
-    stop();
-    const m = +scrub.value, k = Math.max(1, SPAN.findLastIndex((s, i) => i < 6 && s[0] <= m)), [from, to] = SPAN[k];
-    shown = -1;
-    goTo(m <= to ? starts[k] + (m - from) / (to - from) * HOLD[k] : starts[k] + HOLD[k] + (m - to) / (SPAN[k + 1][0] - to) * CHANGE);
-  };
-  play.onclick = () => {
-    if (run) return stop();
-    const here = pin.offsetTop / room() * LENGTH, from = here > LENGTH - .3 ? 0 : here, began = performance.now();
-    play.textContent = "Stop";
-    const tick = now => { const at = Math.min(LENGTH, from + Math.max(0, now - began) / 2400); goTo(at); if (at < LENGTH) run = requestAnimationFrame(tick); else stop(); };
-    run = requestAnimationFrame(tick);
-  };
-  for (const e of ["wheel", "touchmove", "keydown"]) addEventListener(e, ev => { if (run && !(e === "keydown" && ev.target === play)) stop(); }, {passive: true});
+  addEventListener("resize", () => { lay(); introLoop.redraw(); });
+  document.fonts.ready.then(() => { lay(); introLoop.redraw(); });
+  tabs.forEach((t, i) => { t.onclick = () => scrollTo({top: intro.offsetTop + (i ? (starts[i] + REST[i] * .72) / LENGTH * room() : 0)}); });
   if (matchMedia("(hover:hover)").matches) {
-    pin.onpointermove = e => { const r = pin.getBoundingClientRect(); pointer = {x: e.clientX - r.left, y: e.clientY - r.top}; };
-    pin.onpointerleave = () => { pointer = null; };
+    pin.onpointermove = e => { const r = pin.getBoundingClientRect(); mouse = {x: e.clientX - r.left, y: e.clientY - r.top}; };
+    pin.onpointerleave = () => { mouse = null; };
   }
-  // The headline arrives messy and settles once.
-  const h1 = $("h1"), said = h1.textContent.replace(/\s+/g, " ").trim();
-  for (const line of h1.children) {
-    line.ariaHidden = "true";
-    line.replaceChildren(...line.textContent.split("").map((ch, i) => {
-      if (ch === " ") return " ";
-      const el = Object.assign(document.createElement("i"), {textContent: ch});
-      el.style.cssText = `--w:${75 + Math.floor(rnd() * 50)}%;--g:${400 + Math.floor(rnd() * 4) * 100};--y:${(rnd() - .5) * .34}em;--r:${(rnd() - .5) * 16}deg;transition-delay:${i * 35}ms`;
-      return el;
-    }));
-  }
-  h1.append(Object.assign(document.createElement("span"), {className: "vh", textContent: said}));
-  h1.classList.add("jumbled");
-  document.fonts.ready.then(() => setTimeout(() => h1.classList.remove("jumbled"), 650));
 }
 
 // Projects: recordings play only while they can be seen.
@@ -277,7 +207,7 @@ for (const p of panels) {
 }
 // One pass per frame: the bar colour, how far each panel is covered by the next, and which recording is in view.
 const toneOf = el => { const c = getComputedStyle(el); return [c.backgroundColor, c.color]; };
-const tones = [...calm ? layers.map(l => [l, () => toneOf(l)]) : [[intro, () => toneOf(layers[current])]],
+const tones = [...calm ? stops.map(s => [s, () => toneOf(s)]) : [[intro, () => [pin.style.backgroundColor, pin.style.color]]],
   [$("projects"), () => [GOLD, INK]], ...panels.map(p => [p.el, () => [getComputedStyle(p.el).backgroundColor, PAPER]]),
   [$("work"), () => [INK, PAPER]], [document.querySelector(".me"), () => [BRONZE, PAPER]], [$("contact"), () => [INK, PAPER]]];
 let frame = 0;
