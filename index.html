@@ -13,39 +13,80 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath fill='%236f4120' d='M0 0h3v1H0z'/%3E%3Cpath fill='%23b9c4cc' d='M0 1h3v1H0z'/%3E%3Cpath fill='%23edb92e' d='M0 2h3v1H0z'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script src="dust.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#projects">Skip the intro</a>
 <header class="bar" id="bar">
   <a class="bar-name" href="#top">Călin-Andrei Rotaru</a>
-  <nav aria-label="Sections"><a href="#projects">Projects</a><a href="#timelapse">Timelapse</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Sections"><a href="#career">Career</a><a href="#projects">Projects</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
   <button type="button" id="motion" hidden><span>Pause motion</span></button>
 </header>
 
 <main id="main">
-<section class="intro" id="top">
+<section class="intro" id="top" aria-label="Where I have worked">
   <div class="pin" id="pin">
-    <div class="layer raw-layer" data-at="0">
+    <div class="layer l-start">
       <div class="say">
         <h1 id="h1"><span>I turn messy</span> <span>data into data</span> <span>you can use.</span></h1>
         <p class="lead">I’m Călin-Andrei Rotaru, a software engineer in Iași, Romania. I build data pipelines, migrations and the links between systems.</p>
-        <p class="small">The specks are real: average dust in the city’s air, hour by hour, at three stations. Scroll to clean them up.</p>
+        <p class="small">Scroll to see where I’ve worked, and what I did there.</p>
       </div>
     </div>
-    <div class="layer sorted-layer" data-at=".5">
+    <article class="layer l-osram" id="career">
       <div class="say">
-        <h2>Sorted by station, day and hour.</h2>
-        <p class="lead">The same 504 values, one square each. Darker means more dust.</p>
+        <h2>OSRAM Continental</h2>
+        <p class="when">Trainee, June to August 2020</p>
+        <p class="lead">Car lighting that adapts to the road, with LiDAR and cars that talk to each other.</p>
+      </div>
+    </article>
+    <article class="layer l-centric">
+      <div class="say">
+        <h2>Centric</h2>
+        <p class="when">Trainee, June to July 2021</p>
+        <p class="lead">Writing and running automated tests.</p>
+        <p class="small"><b>Picked up:</b> Selenium</p>
+      </div>
+    </article>
+    <article class="layer l-apps">
+      <div class="say">
+        <h2>Counsel Group Frankfurt</h2>
+        <p class="when">Intern, then junior low-code developer, September 2021 to May 2022</p>
+        <p class="lead">Supporting applications and hunting bugs, then building web apps for TÜV SÜD and FELB.</p>
+        <p class="small"><b>Picked up:</b> SQL, JavaScript, OutSystems</p>
+      </div>
+    </article>
+    <article class="layer l-loads">
+      <div class="say">
+        <h2>Counsel Group Frankfurt</h2>
+        <p class="when">Application engineer, June 2022 to July 2024</p>
+        <p class="lead">Watching over scheduled data loads and improving apps for car makers, including BMW.</p>
+        <p class="small"><b>Picked up:</b> Oracle Database, Oracle APEX, Informatica PowerCenter</p>
+      </div>
+    </article>
+    <article class="layer l-orange">
+      <div class="say">
+        <h2>Orange Services</h2>
+        <p class="when">Software engineer, July 2024 to today</p>
+        <p class="lead">Moving telecom services between systems, building import pipelines and writing Python tools.</p>
+        <p class="small"><b>Picked up:</b> PL/SQL, Python, REST APIs, SNMP, LDAP</p>
+      </div>
+    </article>
+    <div class="layer l-today">
+      <div class="say">
+        <h2>And after work, I build these.</h2>
+        <p class="lead">Four projects of my own. Keep scrolling to see them run.</p>
+        <p class="small"><b>Picked up:</b> FastAPI, local AI models</p>
       </div>
     </div>
-    <div class="layer ready-layer" data-at="1">
-      <div class="say">
-        <h2>Sunday evenings had twice the dust.</h2>
-        <p class="lead">36 µg/m³ between 18:00 and 22:00, against an average of 18 across all 30 days.</p>
-        <p class="small">PM10 in Iași, 12 October to 10 November 2026. Provisional data from the <a href="https://www.eea.europa.eu/en/datahub/datahubitem-view/778ef9f5-6293-4846-badd-56a29c70880d">European Environment Agency</a>, processed by <a href="#aer">Aer Iași</a>.</p>
+    <div class="rail" id="rail" hidden>
+      <p class="date" id="date">Jun 2020</p>
+      <div class="track" id="track">
+        <div class="jobs" aria-hidden="true"><i style="--a:0;--n:3"></i><i style="--a:12;--n:2"></i><i style="--a:15;--n:9"></i><i style="--a:24;--n:25"></i><i style="--a:49;--n:30"></i><i class="study" style="--a:55;--n:12"><span>Master’s degree</span></i></div>
+        <input type="range" id="scrub" min="0" max="78" value="0" aria-label="Move through my career">
+        <div class="years" aria-hidden="true"><span style="--a:0">2020</span><span style="--a:7">2021</span><span style="--a:19">2022</span><span style="--a:31">2023</span><span style="--a:43">2024</span><span style="--a:55">2025</span><span style="--a:67">2026</span></div>
       </div>
+      <button type="button" id="play">Play</button>
     </div>
   </div>
 </section>
@@ -136,36 +177,6 @@
       </div>
     </div>
   </article>
-</section>
-
-<section class="time" id="timelapse" aria-labelledby="tl-h">
-  <div class="stage">
-    <div class="wrap">
-      <div class="tl-top">
-        <h2 id="tl-h">Timelapse</h2>
-        <button type="button" id="play" hidden>Play</button>
-      </div>
-      <div class="now">
-        <p class="date" id="date">Today</p>
-        <div class="now-text">
-          <h3 id="role">Software Engineer, Orange Services</h3>
-          <p id="did">Moving telecom services between systems, building import pipelines and writing Python tools.</p>
-        </div>
-      </div>
-      <div class="chart" id="chart">
-        <ol class="lanes">
-          <li><span class="lab" style="--a:0">OSRAM Continental, trainee</span><i style="--a:0;--n:3"></i></li>
-          <li><span class="lab" style="--a:12">Centric, trainee</span><i style="--a:12;--n:2"></i></li>
-          <li><span class="lab" style="--a:15">Counsel Group Frankfurt</span><i style="--a:15;--n:4"></i><i style="--a:18;--n:8"></i><i style="--a:24;--n:26"></i></li>
-          <li><span class="lab" style="--a:49">Orange Services</span><i style="--a:49;--n:30"></i></li>
-          <li><span class="lab end-lab" style="--a:55">Master’s degree, 2025</span><i class="study" style="--a:55;--n:12"></i></li>
-        </ol>
-        <div class="years" aria-hidden="true"><span style="--a:0">2020</span><span style="--a:7">2021</span><span style="--a:19">2022</span><span style="--a:31">2023</span><span style="--a:43">2024</span><span style="--a:55">2025</span><span style="--a:67">2026</span></div>
-        <input type="range" id="scrub" min="0" max="78" value="78" aria-label="Move through time" hidden>
-      </div>
-      <div class="tools"><h3>Tools picked up so far</h3><ul id="tools"></ul></div>
-    </div>
-  </div>
 </section>
 
 <section class="work" id="work" aria-labelledby="work-h">
