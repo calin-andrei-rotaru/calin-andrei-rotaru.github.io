@@ -35,10 +35,10 @@ const STORY = [
   [15, "Intern, Counsel Group Frankfurt", "Supporting applications, hunting bugs and helping with database queries."],
   [18, "Junior low-code developer, Counsel Group Frankfurt", "Web apps for TÜV SÜD and FELB."],
   [24, "Application engineer, Counsel Group Frankfurt", "Watching over scheduled data loads and improving apps for car makers, including BMW."],
-  [48, "Software engineer, Orange Services", "Moving telecom services between systems, building import pipelines and writing Python tools."],
+  [49, "Software engineer, Orange Services", "Moving telecom services between systems, building import pipelines and writing Python tools."],
 ];
 const TOOLS = [[12, "Selenium"], [15, "SQL"], [18, "JavaScript"], [18, "OutSystems"], [24, "Oracle Database"], [24, "Oracle APEX"], [24, "Informatica PowerCenter"],
-  [48, "PL/SQL"], [48, "Python"], [48, "REST APIs"], [48, "SNMP"], [48, "LDAP"], [78, "FastAPI"], [78, "Local AI models"]];
+  [49, "PL/SQL"], [49, "Python"], [49, "REST APIs"], [49, "SNMP"], [49, "LDAP"], [78, "FastAPI"], [78, "Local AI models"]];
 const section = $("timelapse"), chart = $("chart"), scrub = $("scrub"), play = $("play"), toolList = $("tools");
 const chips = TOOLS.map(([, name]) => toolList.appendChild(Object.assign(document.createElement("li"), {textContent: name})));
 let shown = -1, story = -1;
