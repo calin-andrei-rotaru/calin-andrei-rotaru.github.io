@@ -51,7 +51,7 @@ h1{font-size:clamp(2.3rem,min(6vw,10svh),5.5rem);line-height:1}
 .projects{background:var(--gold)}
 .projects-top{padding-block:var(--gap) clamp(3rem,6vw,5rem)}
 .panel{color:var(--paper);background:var(--c1);display:flex;align-items:center;padding-block:clamp(2.5rem,5vh,4rem)}
-.clean{--c1:#0a5a4a}.support{--c1:#28399a}.aer{--c1:#005d83}.retro{--c1:#3a4532}
+.head{--c1:#8f1b22}.clean{--c1:#0a5a4a}.support{--c1:#28399a}.aer{--c1:#005d83}.retro{--c1:#3a4532}
 .panel-in{width:100%;padding-inline:max(1.25rem,calc(50vw - 39rem)) max(1.25rem,calc(50vw - 46rem));display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(2rem,4.5vw,4.5rem);align-items:center}
 .panel h3{font-size:clamp(2.3rem,4.2vw,4rem);font-stretch:120%;letter-spacing:-.03em;line-height:1}
 .info p{margin-top:1.15rem;max-width:48ch}.info .built{font-weight:700}
@@ -109,6 +109,13 @@ h1{font-size:clamp(2.3rem,min(6vw,10svh),5.5rem);line-height:1}
 .demo input[type=radio]{accent-color:var(--ink);width:1.15rem;height:1.15rem;margin:0}
 .demo dl{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem}
 .demo dt{line-height:1.3;min-height:2.6em}.demo dd{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:700;letter-spacing:-.02em;font-feature-settings:"tnum"}
+.eq-top{display:flex;align-items:center;gap:1rem;font-size:1rem;line-height:1.35}.eq-top button{flex:none;min-width:8.2rem}
+.sounds{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.1rem}
+.sounds button{background:#e6ebee;color:var(--ink);padding:.35rem .8rem;font-size:.95rem}.sounds button[aria-pressed=true]{background:#8f1b22;color:var(--paper)}
+.bands{display:grid;grid-template-columns:repeat(10,1fr);margin-top:1.2rem}
+.demo .bands label{display:grid;justify-items:center;gap:.3rem;font-size:.875rem;font-weight:400}
+.demo .bands input{writing-mode:vertical-lr;direction:rtl;width:1.6rem;height:clamp(7rem,20svh,10.5rem);margin:0;padding:0;border:0;background:none;accent-color:#8f1b22}
+.ends{display:flex;justify-content:space-between;font-size:.875rem;margin-top:.2rem}
 #d-replay output{min-height:3.2rem}
 
 

@@ -65,8 +65,8 @@ const ART = [
   {w: 120, h: 64, line: trace("M0,60 L10,60 L10,6 L110,6 L110,60 L10,60 L10,52 L34,52 C38,52 38,44 34,44 L20,44 C16,44 16,36 20,36 L34,36 C38,36 38,28 34,28 L10,28 L10,18 L110,18 L44,18 L44,60 L52,60 L52,46 L60,46 L60,60 L66,60 L66,36 L74,36 L74,60 L80,60 L80,42 L88,42 L88,60 L94,60 L94,27 L102,27 L102,60 L120,60"),
     extra: [[.3, trace("O16,13.4 1.4")], [.32, trace("O22,13.4 1.4")], [.34, trace("O28,13.4 1.4")]]},
   {w: 134, h: 70, line: [...trace(`M0,60 C5,60 3,50 ${knot[0].join(",")}`), ...knot, ...trace("M" + knot.at(-1).join(",") + tidy).slice(1)], extra: []},
-  {w: 122, h: 72, line: trace("M0,62 L6,62 C1,50 8,36 18,36 L40,36 C50,36 57,50 52,62 C49,67 44,62 40,56 L18,56 C14,62 9,67 6,62 C2,50 8,36 18,36 L28,31 C15,16 18,2 28,2 C38,2 41,16 28,31 C42,36 54,36 62,32 L65,24 L65,8 C65,5 66,4 69,4 L108,4 C111,4 112,5 112,8 L112,20 C112,23 111,24 108,24 L73,24 L62,32 C62,40 68,38 74,38 L116,38 L116,66 L74,66 L74,38 L74,47 L116,47 L116,56 L74,56 L74,66 L95,66 L95,38 L95,72"),
-    extra: [[.3, trace("M14,46 L24,46 L19,46 L19,41 L19,51")], [.32, trace("O39,49 2.6")], [.34, trace("O45,45 2.6")], [.45, trace("O28,18 4")], [.68, trace("M73,11 L104,11")], [.7, trace("M73,17 L94,17")]]},
+  {w: 158, h: 74, line: trace("M0,62 L6,62 C1,50 8,36 18,36 L40,36 C50,36 57,50 52,62 C49,67 44,62 40,56 L18,56 C14,62 9,67 6,62 C2,50 8,36 18,36 L28,31 C15,16 18,2 28,2 C38,2 41,16 28,31 C42,36 54,36 62,32 L65,24 L65,8 C65,5 66,4 69,4 L108,4 C111,4 112,5 112,8 L112,20 C112,23 111,24 108,24 L73,24 L62,32 C62,40 68,38 74,38 L116,38 L116,66 L74,66 L74,38 L74,47 L116,47 L116,56 L74,56 L74,66 L95,66 L95,38 L116,38 L116,58 L126,58 L126,64 C126,68 133,68 133,64 L133,52 C133,48 126,48 126,52 L126,44 C126,24 154,24 154,44 L154,52 C154,48 147,48 147,52 L147,64 C147,68 154,68 154,64 L154,52 L154,74"),
+    extra: [[.24, trace("M14,46 L24,46 L19,46 L19,41 L19,51")], [.26, trace("O39,49 2.6")], [.28, trace("O45,45 2.6")], [.36, trace("O28,18 4")], [.52, trace("M73,11 L104,11")], [.54, trace("M73,17 L94,17")]]},
 ];
 const LOOK = [["#6f4120", PAPER, GOLD], ["#8a4f28", PAPER, GOLD], [SILVER, INK, "#a83c1a"], ["#e6ebee", INK, "#a83c1a"], [GOLD, INK, PAPER]];
 const blend = (a, b, t) => { const p = s => s === PAPER ? [255, 255, 255] : [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(mix(v, y[i], t))).join()})`; };
@@ -185,7 +185,9 @@ if (calm) {
 
 // Projects: recordings play only while they can be seen.
 const panels = [...document.querySelectorAll(".panel")].map((el, i) => ({el, video: el.querySelector("video"), btn: el.querySelector(".film-btn"), film: el.querySelector(".film"), demo: el.querySelector(".try-it"), seen: false, stopped: calm}));
+let hush = () => {};
 function playFilm(p) {
+  if (p.el.classList.contains("head") && (!p.seen || p.demo.hidden)) hush();
   const go = p.seen && !p.stopped && !p.film.hidden;
   if (go && p.video.paused) p.video.play().catch(() => {}); else if (!go && !p.video.paused) p.video.pause();
 }
@@ -299,6 +301,44 @@ mess.onclick = () => rows.some(r => r.classList.contains("raw")) ? clean(0) : di
 if (!calm) {
   dirty();
   new IntersectionObserver(([e], me) => { if (e.isIntersecting) { me.disconnect(); clean(700); } }, {threshold: .5}).observe($("record"));
+}
+
+// Headroom: the app's own sounds and filters (peaks at the same 10 points, Q 1.41), played over a beat made here.
+{
+  const HZ = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], sliders = [...document.querySelectorAll(".bands input")], sounds = [...document.querySelectorAll(".sounds button")], beat = $("beat");
+  let audio, bands, source;
+  const set = () => sliders.forEach((s, i) => { s.ariaValueText = `${s.value} decibels`; bands?.[i].gain.setTargetAtTime(+s.value, audio.currentTime, .03); });
+  const loopOf = rate => {
+    // Two bars at 100 beats a minute: kick, bass, soft chords and hats, so every band has something to do.
+    const step = .15, data = new Float32Array(Math.round(rate * step * 32)), add = (at, long, f) => { const a = Math.round(at * step * rate); for (let i = 0; i < long * rate; i++) data[(a + i) % data.length] += f(i / rate); }, tau = 2 * Math.PI;
+    for (const at of [0, 6, 10, 16, 22, 26]) add(at, .35, t => .55 * Math.sin(tau * (48 * t + 5 * (1 - Math.exp(-t * 30)))) * Math.exp(-t * 9));
+    for (const at of [4, 12, 20, 28]) add(at, .2, t => .22 * (Math.random() * 2 - 1) * Math.exp(-t * 22));
+    for (let at = 0; at < 32; at += 2) add(at, .06, t => .09 * (Math.random() * 2 - 1) * Math.exp(-t * 70));
+    [[0, 55], [3, 55], [8, 65.4], [11, 65.4], [16, 49], [19, 49], [24, 58.3], [27, 58.3]].forEach(([at, f]) => add(at, .4, t => .2 * (Math.sin(tau * f * t) + .5 * Math.sin(tau * 2 * f * t)) * Math.min(1, t * 90) * Math.exp(-t * 5)));
+    [[0, [220, 261.6, 329.6]], [8, [261.6, 329.6, 392]], [16, [196, 246.9, 293.7]], [24, [233.1, 293.7, 349.2]]].forEach(([at, notes]) => notes.forEach(f => add(at, 1.15, t => .05 * (Math.sin(tau * f * t) + .4 * Math.sin(tau * 3 * f * t) + .2 * Math.sin(tau * 5 * f * t)) * Math.min(1, t * 60) * Math.exp(-t * 2.4))));
+    return data;
+  };
+  hush = () => { if (!source) return; source.stop(); source = null; beat.textContent = "Play a beat"; };
+  beat.onclick = () => {
+    if (source) return hush();
+    if (!audio) {
+      audio = new AudioContext();
+      const quiet = new GainNode(audio, {gain: .4}), guard = new DynamicsCompressorNode(audio, {threshold: -4, ratio: 12});
+      bands = HZ.map((frequency, i) => new BiquadFilterNode(audio, {type: "peaking", frequency, Q: 1.41, gain: +sliders[i].value}));
+      [quiet, ...bands, guard, audio.destination].reduce((a, b) => a.connect(b));
+      audio.start = quiet;
+      audio.beat = audio.createBuffer(1, Math.round(audio.sampleRate * .15 * 32), audio.sampleRate);
+      audio.beat.copyToChannel(loopOf(audio.sampleRate), 0);
+    }
+    audio.resume();
+    source = new AudioBufferSourceNode(audio, {buffer: audio.beat, loop: true});
+    source.connect(audio.start); source.start();
+    beat.textContent = "Stop";
+  };
+  const press = on => sounds.forEach(b => { b.ariaPressed = String(b === on); });
+  sounds.forEach(b => { b.onclick = () => { b.dataset.g.split(",").forEach((v, i) => { sliders[i].value = v; }); press(b); set(); }; });
+  sliders.forEach(s => { s.oninput = () => { press(null); set(); }; });
+  set();
 }
 
 // Clean Import: the same date rules as the app.
